@@ -1,0 +1,328 @@
+const express = require("express");
+const app = express();
+const port = 3000;
+const path = require("path");
+const ejs = require("ejs");
+const ejsMate = require("ejs-mate");
+const methodOverride = require("method-override");
+const bodyParser = require("body-parser");
+const { GenPassword } = require("./password");
+const { transporter } = require("./email");
+const { db } = require("./sql");
+
+app.use(bodyParser.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(methodOverride("_method"));
+
+// app.use("/uploads", express.static("./public/uploads"));
+
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "./views"));
+app.engine("ejs", ejsMate);
+// Serve static files from the 'public' directory
+app.use(express.static(path.join(__dirname, "/public")));
+
+// Connect to the database
+
+app.get("/admin", (req, res) => {
+  db.query(
+    "select * from student; select * from student where applicationStatus = 'selected' and sendEmail = 'true'; select * from student where applicationStatus = 'rejected';select * from student where applicationStatus = 'stageTwo' and sendEmail = 'false';",
+    (error, results) => {
+      if (error) res.send("error in fectching database");
+      let studentRejected = results[2].length;
+      let studentApplied = results[0].length;
+      let studentSelected = results[1].length;
+      let pendingApplication = results[3].length;
+      res.render("index3.ejs", {
+        studentApplied,
+        studentSelected,
+        studentRejected, pendingApplication
+      });
+    }
+  );
+
+  // res.sendFile(path.join(__dirname, "./public/index3.html"));
+});
+
+app.get("/student/pending", (req, res)=>{
+  db.query(
+    "select * from student where applicationStatus = 'stageTwo' and sendEmail = 'false'; SELECT mentor.name FROM mentor WHERE mentor.email in (SELECT student.requestedTeacher FROM student WHERE student.applicationStatus = 'stageTwo' and sendEmail = 'false');",
+    (error, results) => {
+      if (error) res.send("database error");
+      let studentList = results[0];
+      let mentorname = results[1];
+      console.log(mentorname)
+      res.render("pendingApplication.ejs", { studentList, mentorname});
+    }
+  );
+})
+
+app.get("/student/selected", (req, res) => {
+  db.query(
+    "select * from student where applicationStatus = 'selected' and sendEmail = 'true';SELECT mentor.name FROM mentor WHERE mentor.email in (SELECT student.selectedMentorName FROM student WHERE student.applicationStatus = 'selected' and sendEmail = 'true');",
+    (error, results) => {
+      if (error) res.send("database error");
+      let studentList = results[0];
+      let mentorName = results[1];
+      console.log(mentorName)
+      res.render("selectedApplication.ejs", { studentList, mentorName });
+    }
+  );
+});
+app.get("/student/applied", (req, res) => {
+  db.query("select * from student", (error, results) => {
+    if (error) res.send("database error");
+    let studentList = results;
+    res.render("allApplication.ejs", { studentList });
+  });
+});
+app.get("/student/rejected", (req, res) => {
+  db.query(
+    "select * from student where applicationStatus = 'rejected'",
+    (error, results) => {
+      if (error) res.send("database error");
+      let studentList = results;
+      res.render("rejectedApplication.ejs", { studentList });
+    }
+  );
+});
+app.get("/student", (req, res) => {
+  db.query(
+    "select * from student where applicationStatus = 'new'; select * from mentor",
+    (error, results) => {
+      if (error) res.send("error");
+      let studentList = results[0];
+      let mentorList = results[1];
+      res.render("newApplication.ejs", { studentList, mentorList });
+    }
+  );
+});
+app.get("/", (req, res) => {
+  res.render("login");
+});
+
+app.post("/login", (req, res) => {
+  let { email, password } = req.body;
+  db.query(
+    "select password from authTable where email = ?",
+    [email],
+    (error, results) => {
+      if (error) res.send("database error");
+      console.log(password);
+      console.log(results);
+      if (password == results[0].password) {
+        res.redirect(`/admin`);
+      } else {
+        alert("wrong password");
+        res.redirect("/login");
+      }
+    }
+  );
+});
+
+app.post("/select", (req, res) => {
+  let selectedEmails = req.body.selectedEmails;
+  let mentorName = req.body.mentorName;
+  console.log(req.body);
+  let emailsArray = Array.isArray(selectedEmails)
+    ? selectedEmails
+    : [selectedEmails];
+  console.log("Selected Emails:", selectedEmails);
+  console.log("Selected mentor:", mentorName);
+  emailsArray.forEach((email) => {
+    db.query(
+      "UPDATE student SET requestedTeacher = ? , applicationStatus = 'stageTwo' WHERE email = ?",
+      [mentorName, email],
+      (error, results) => {
+        if (error) res.status(200).send("error while udateing data" + error);
+      }
+    );
+  });
+  res.redirect("/student");
+});
+app.get("/sendEmail", (req, res) => {
+  db.query(
+    "select * from student where applicationStatus = 'selected' and sendEmail = 'false'",
+    (err, results) => {
+      if (err) throw err;
+      let data = results;
+      res.render("emailConversation.ejs", { data });
+    }
+  );
+});
+app.post("/sendEmail", (req, res) => {
+  let { email, mentoremail } = req.body;
+  console.log(email);
+  console.log(mentoremail);
+  let mailOptions = {
+    from: "madhavkumarchas@gmail.com",
+    to: req.body.email,
+    subject: "conformation email of selection of internship in cimfr",
+    text: `your mentor email is ${req.body.mentoremail} contact for more info`,
+  };
+  transporter.sendMail(mailOptions, (error, info) => {
+    if (error) res.send("error in sending email");
+    db.query(
+      "update student set sendEmail = 'true' where email = ?",
+      [req.body.email],
+      (error, results) => {
+        if (error) res.send("database error");
+        res.redirect("/sendEmail");
+      }
+    );
+  });
+});
+app.get("/student/delete/:email", (req, res) => {
+  let { email } = req.params;
+  db.query(
+    "UPDATE student SET applicationStatus = 'rejected' WHERE email = ?",
+    [email],
+    (error, results) => {
+      if (error) {
+        res.send(error);
+      }
+      {
+        console.log(results);
+        res.redirect("/student");
+      }
+    }
+  );
+});
+app.get("/loginMentor", (req, res) => {
+  res.render("loginMentor");
+});
+app.post("/loginMentor", (req, res) => {
+  let { email, password } = req.body;
+  db.query(
+    "select password from mentor where email = ?",
+    [email],
+    (error, results) => {
+      if (error) res.send("database error");
+      console.log(password);
+      console.log(results);
+      if (password === results[0].password) {
+        res.redirect(`/inmentor/${email}`);
+      } else {
+        alert("wrong password");
+        res.redirect("/login");
+      }
+    }
+  );
+});
+app.get("/student/:email", async (req, res) => {
+  let { email } = req.params;
+  console.log(email);
+  db.query("select * from student where email=?", [email], (error, results) => {
+    if (error) {
+      res.send(error);
+    }
+    {
+      let student = results[0];
+      console.log(results);
+      console.log(student);
+      res.render("detail.ejs", { student });
+    }
+  });
+});
+
+app.get("/mentor", (req, res) => {
+  db.query("select * from mentor", (error, results) => {
+    if (error) res.send("error");
+    let mentors = results;
+    res.render("mentorList.ejs", { mentors });
+  });
+});
+app.post("/mentor/new", async (req, res) => {
+  let password = GenPassword(8);
+  db.query(
+    "insert into mentor (name, dept, email, mobileNo, password) values(?, ?, ?, ?, ?)",
+    [req.body.name, req.body.dept, req.body.email, req.body.mobileNo, password],
+    async (error, results) => {
+      if (error) res.send("failed to insert");
+      let mailOptions = {
+        from: "madhavkumarchas@gmail.com",
+        to: req.body.email,
+        subject: "login credentials of Application Portal",
+        text: `This is the password ${password} for your login on Application portal`,
+      };
+      transporter.sendMail(mailOptions, function (error, info) {
+        if (error) {
+          console.log(error);
+          db.query(
+            "delete from mentor where email=?",
+            [req.body.email],
+            (error) => {
+              if (error) res.send("database eror and transporter error");
+            }
+          );
+          res.send("email error");
+        } else {
+          console.log("Email sent: %s", info.response);
+          console.log("Message ID: %s", info.messageId);
+          console.log(req.body.email);
+          console.log("email sent");
+        }
+      });
+      console.log(results);
+
+      res.redirect("/mentor");
+    }
+  );
+});
+app.delete("/mentor/delete", (req, res) => {
+  console.log(req.body.mentorEmail);
+  let mentorEmail = req.body.mentorEmail;
+  db.query(
+    "DELETE FROM mentor WHERE email=?",
+    [mentorEmail],
+    (error, results) => {
+      if (error) res.send("error in database");
+      res.redirect("/mentor");
+    }
+  );
+});
+
+app.get("/inmentor/accept/:id/:email", (req, res) => {
+  let { id, email } = req.params;
+
+  db.query(
+    "update student set selectedMentorName=?, requestedTeacher = ? , applicationStatus = 'selected', where email= ?",
+    [email, null, id],
+    (error, results) => {
+      if (error) res.send("database error");
+    }
+  );
+  res.redirect(`/inmentor/${email}`);
+});
+app.get("/inmentor/delete/:id/:email", (req, res) => {
+  let { id, email } = req.params;
+  db.query(
+    "update student set applicationStatus = 'new', requestedTeacher = ? where email = ?",
+    [null, id],
+    (error, results) => {
+      if (error) res.send("database error");
+      res.redirect(`/inmentor/${email}`);
+    }
+  );
+});
+
+app.get("/inmentor/:teacherEmail", (req, res) => {
+  let { teacherEmail } = req.params;
+  console.log(teacherEmail);
+  db.query(
+    "select * from student where applicationStatus = 'stageTwo' and requestedTeacher = ?",
+    [teacherEmail],
+    (error, results) => {
+      if (error) res.send("error");
+      let studentList = results;
+      console.log(results);
+      res.render("mentor", { studentList, teacherEmail });
+    }
+  );
+});
+
+
+
+app.listen(port, () => {
+  console.log(`Server running at http://localhost:${port}`);
+});

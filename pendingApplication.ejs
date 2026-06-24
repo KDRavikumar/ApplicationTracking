@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Student Mentor Table</title>
+    <!-- Include Bootstrap CSS -->
+    <link
+      rel="stylesheet"
+      href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"
+    />
+  </head>
+  <body>
+    <div class="container mt-5">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h1 class="mb-0">Student Mentor Table</h1>
+        </div>
+        <div class="card-body">
+          <table class="table table-bordered table-striped">
+            <thead class="thead-dark">
+              <tr>
+                <th>Form Number</th>
+                <th>applicationStatus</th>
+                <th>Student Name</th>
+                <th>Mentor Name</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% data.forEach(function(item) { %>
+              <tr>
+                <td><%= item.applicationNo %></td>
+                <td><%= item.applicationStatus %></td>
+                <td><%= item.fullname %></td>
+                <td><%= item.selectedMentorName %></td>
+                <td>
+                  <form action="/sendEmail" method="POST">
+                    <input
+                      type="hidden"
+                      name="email"
+                      value="<%= item.email %>"
+                    />
+                    <input
+                      type="hidden"
+                      name="mentoremail"
+                      value="<%= item.selectedMentorName %>"
+                    />
+                    <button type="submit" class="btn btn-success">
+                      Send Email
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Include Bootstrap JS and dependencies -->
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+  </body>
+</html>

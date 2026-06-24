@@ -1,0 +1,18 @@
+const mysql = require("mysql2");
+
+const con = mysql.createConnection({
+  host: "localhost",
+  user: "root",
+  password: "Madhav@123",
+  database: "mydb",
+});
+
+con.connect((err) => {
+  if (err) throw err;
+  console.log("connected");
+});
+
+con.query("select * from student", (error, result) => {
+  if (error) throw error;
+  console.log(result);
+});

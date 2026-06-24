@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Details</title>
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        margin: 20px;
+      }
+      .student-details {
+        border: 1px solid #ccc;
+        padding: 20px;
+        border-radius: 10px;
+        max-width: 800px;
+        margin: auto;
+      }
+      .student-details img {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        display: block;
+        margin: 0 auto 10px;
+      }
+      .student-details h2 {
+        text-align: center;
+      }
+      .student-details p {
+        margin: 5px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="student-details card">
+        <h5 class="card-title">Application NO. <%=student.applicationNo %></h5>
+        <div class="card-body">
+          <h2 class="card-title"><%= student.fullname %></h2>
+
+          <div class="text-center">
+            <img src="../uploads/<%= JSON.parse( student.photograph
+            ).toString().replace("frontend\\public\\uploads\\", "") %>"
+            alt="Student Photograph" class="img-fluid mb-3" />
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <p><strong>Father's Name:</strong> <%= student.fathername %></p>
+              <p>
+                <strong>Date of Birth:</strong> <%=
+                student.dob.toLocaleDateString() %>
+              </p>
+              <p><strong>Email:</strong> <%= student.email %></p>
+              <p><strong>Gender:</strong> <%= student.gender %></p>
+              <p><strong>Category:</strong> <%= student.category %></p>
+              <p>
+                <strong>Physically Disabled:</strong> <%=
+                student.physicallyDisabled %>
+              </p>
+              <p>
+                <strong>Certificate No:</strong> <%= student.certificateNo %>
+              </p>
+              <p>
+                <strong>Mobile No:</strong> <%= parseInt(student.mobileNo) %>
+              </p>
+              <p>
+                <strong>Alternate Mobile No:</strong> <%=
+                parseInt(student.alternatemobileNo) %>
+              </p>
+              <p>
+                <strong>Correspondence Address:</strong> <%=
+                student.correspondenceAddress %>
+              </p>
+              <p>
+                <strong>Permanent Address:</strong> <%= student.permanentAddress
+                %>
+              </p>
+              <p><strong>Photo Id:</strong> <%= student.photoId %></p>
+            </div>
+            <div class="col-md-6">
+              <p><strong>Marks (10th):</strong> <%= student.marks10th %></p>
+              <p><strong>Marks (12th):</strong> <%= student.marks12th %></p>
+              <p><strong>Percentage:</strong> <%= student.percentage %></p>
+              <p><strong>Year and Sem:</strong> <%= student.yearAndSem %></p>
+              <p><strong>Branch:</strong> <%= student.branch %></p>
+              <p><strong>College Name:</strong> <%= student.collegeName %></p>
+              <p><strong>College Type:</strong> <%= student.collegeType %></p>
+              <p><strong>Duration:</strong> <%= student.duration %></p>
+              <p><strong>Achievements:</strong> <%= student.achievements %></p>
+              <p>
+                <strong>Other Qualifications:</strong> <%=
+                student.otherQualifications %>
+              </p>
+              <p>
+                <strong>Research Training:</strong> <%= student.researchTraining
+                %>
+              </p>
+              <p><strong>Domicile:</strong> <%= student.domicile %></p>
+            </div>
+          </div>
+          <hr />
+          <div class="text-center">
+            <!-- <p><strong>Photograph:</strong></p> -->
+
+            <p><strong>Caste Certificate:</strong></p>
+            <img src="../uploads/<%= JSON.parse( student.casteCertificate
+            ).toString().replace("frontend\\public\\uploads\\", "") %>"
+            alt="Caste Certificate" class="img-fluid mb-3" />
+            <p><strong>Physically Disabled Certificate:</strong></p>
+            <img src="../uploads/<%= JSON.parse(
+            student.physicallyDisabliedCertificate
+            ).toString().replace("frontend\\public\\uploads\\", "") %>"
+            alt="Physically Disabled Certificate" class="img-fluid mb-3" />
+          </div>
+          <p>
+            <strong>LOR:</strong>
+            <a
+              href='../uploads/<%= JSON.parse(
+                student.lor
+                ).toString().replace("frontend\\public\\uploads\\", "") %>'
+              target="_blank"
+              class="btn btn-primary btn-sm"
+              >View PDF</a
+            >
+          </p>
+          <p>
+            <strong>Documents:</strong>
+            <a
+              href='../uploads/<%= JSON.parse(
+                student.documents
+                ).toString().replace("frontend\\public\\uploads\\", "") %>'
+              target="_blank"
+              class="btn btn-primary btn-sm"
+              >View PDF</a
+            >
+          </p>
+          <p>
+            <strong>Application Status:</strong> <%= student.applicationStatus
+            %>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS and dependencies -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+  </body>
+</html>

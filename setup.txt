@@ -1,0 +1,42 @@
+const { studentSchema } = require("./joiSchema");
+
+const emailCheck = require("email-check");
+const {con} = require("./sql")
+
+module.exports.validateStudent = (req, res, next) => {
+  let { error } = studentSchema.validate(req.body);
+  if (error) {
+    let err = error.details.map((el) => el.message).join(",");
+    console.log(err);
+    res.send(err);
+  } else {
+    next();
+  }
+};
+
+
+module.exports.usedEmail = async (req, res, next) => {
+  await emailCheck(req.body.email)
+    .then(function (res) {
+      console.log("enter");
+      con.query(
+        "select * from student where email=?",
+        [req.body.email],
+        (error, results) => {
+          if (error)
+            res.send("can't able to query form database check the syntax");
+          if (results.length != 0)
+            res.send(" one email address is used for one form only");
+          next();
+        }
+      );
+    })
+    .catch(function (err) {
+      if (err.message === "refuse") {
+        res.send("The MX server is refusing requests from your IP address.");
+      } else {
+        console.log(req.body.email);
+        res.send(`Email ${req.body.email} does not exist.`); // Decide what to do with other errors.
+      }
+    });
+};

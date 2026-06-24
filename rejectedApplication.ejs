@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Application Portal</title>
+    <link
+      rel="stylesheet"
+      href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Roboto", sans-serif;
+        font-weight: 400;
+        line-height: 1.6;
+        background-color: #f8f9fa;
+      }
+
+      .header {
+        background-color: #ffffff;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        text-align: center;
+      }
+
+      .header img {
+        max-width: 150px;
+        margin-bottom: 20px;
+      }
+
+      .header-content h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #333;
+      }
+
+      .navbar-brand {
+        font-weight: 700;
+        color: #4caf50 !important;
+      }
+
+      .navbar-nav .nav-link {
+        font-weight: 500;
+        font-size: 1.5rem;
+        color: #ffffff !important;
+      }
+
+      .navbar-nav .nav-link:hover {
+        color: #4caf50 !important;
+      }
+
+      .navbar-toggler {
+        border-color: #4caf50;
+      }
+
+      .navbar-toggler-icon {
+        color: #4caf50;
+      }
+
+      .card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        transition: box-shadow 0.2s;
+        background-color: #ffffff;
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .card:hover {
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      }
+
+      .card-title {
+        color: #4caf50;
+        font-weight: 700;
+        font-size: 1.25rem;
+      }
+
+      .card-text {
+        color: #333;
+        font-weight: 500;
+        font-size: 2rem;
+      }
+
+      .footer {
+        background-color: #343a40;
+        color: white;
+        padding: 20px;
+        text-align: center;
+        margin-top: 40px;
+      }
+
+      .container {
+        margin-top: 40px;
+      }
+
+      .display-4 {
+        font-size: 2.5rem;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <img src="/images/CSIR-CIMFR.jpg" alt="CSIR-CIMFR" class="img-fluid" />
+      <header class="header">
+        <div class="header-content">
+          <h1 class="display-4">Application Portal</h1>
+        </div>
+      </header>
+
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark mt-3">
+        <div class="container">
+          <a class="navbar-brand" href="#">Dashboard</a>
+          <button
+            class="navbar-toggler"
+            type="button"
+            data-toggle="collapse"
+            data-target="#navbarNav"
+            aria-controls="navbarNav"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ml-auto">
+              <li class="nav-item">
+                <a class="nav-link" href="./sendEmail">Email</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="./student">New Applications</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="./mentor">Mentor List</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+
+      <div class="container mt-5">
+        <h2 class="text-center mb-4">Overview</h2>
+        <div class="row">
+          <div class="col-md-4 mb-4">
+            <a href="./student/applied" class="card">
+              <div class="card-body text-center">
+                <h5 class="card-title">Students Applied</h5>
+                <p class="card-text display-4"><%= studentApplied %></p>
+              </div>
+            </a>
+          </div>
+          <div class="col-md-4 mb-4">
+            <a href="./student/selected" class="card">
+              <div class="card-body text-center">
+                <h5 class="card-title">Students Selected</h5>
+                <p class="card-text display-4"><%= studentSelected %></p>
+              </div>
+            </a>
+          </div>
+          <div class="col-md-4 mb-4">
+            <a href="./student/rejected" class="card">
+              <div class="card-body text-center">
+                <h5 class="card-title">Students Rejected</h5>
+                <p class="card-text display-4"><%= studentRejected %></p>
+              </div>
+            </a>
+          </div>
+          <div class="col-md-4 mb-4">
+            <a href="./student/pending" class="card">
+              <div class="card-body text-center">
+                <h5 class="card-title">Pending Applicatinos</h5>
+                <p class="card-text display-4"><%= pendingApplication %></p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <div class="container">
+          <p>&copy; 2024 Student Mentor App. All rights reserved.</p>
+        </div>
+      </footer>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+  </body>
+</html>
